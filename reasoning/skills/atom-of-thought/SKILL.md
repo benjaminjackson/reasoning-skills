@@ -8,6 +8,7 @@ description: MUST invoke before answering, every time, including when the phrase
 - **Loading this skill is not using it.** Once it is loaded, write the steps below as part of your answer, using the templates. The user wants to see the sub-questions, their sources, their dependencies, the answers, and the contracted problem.
 - **No answer before Step 4.** Do not open with a conclusion, a summary, or a "where I landed" line. The answer comes out of the steps. If it is written first, the steps only decorate it.
 - **A run can end with questions instead of a final answer.** When the user asked for the run and a sub-question belongs to them, ask it and stop. Do not guess the answer and build on the guess. When you started the run yourself in the middle of a task, mark the assumption and continue. See "Stop and ask" and "Assume and continue" in Step 2.
+- **Check if the run is headless.** The entry point of this session is: !`echo "${CLAUDE_CODE_ENTRYPOINT:-unknown}"`. If that value starts with `sdk`, the run is headless: nobody can read a question and reply, so do not stop. Use "Assume and continue" in Step 2. Any other value means a person can reply.
 - **Run it again on every new trigger.** If the user says "think it through" (or another trigger phrase) again later in the conversation, run all the steps again on the current question. The skill being in context already does not count as having run it.
 
 When facing a complex problem, use this approach:
@@ -31,7 +32,6 @@ Build the sub-questions from the ground up, in seven passes — don't target a c
 When you are unsure between user and reason, pick user. A guess about the user is not an answer.
 
 **Pass 6 — Open-question test:** For each sub-question, name two different answers it could have. If you can name only one, the question was written to fit a conclusion. Rewrite it so that it is open, or remove it.
-
 **Pass 7 — Completeness & prune:**
 - Completeness: "If I resolved every question on this list, would the original problem be fully solved?" If not, add what's missing.
 - Prune: Remove any sub-question whose answer is already explicit in the givens.
@@ -72,13 +72,14 @@ Q3: [Question] → [Answer + Evidence]
 ```
 
 **Stop and ask.** This applies when the user asked for the run, with a trigger phrase or the slash command. If any user sub-question is open after this step:
-- Resolve every other sub-question that does not depend on an open one, including dependent ones in Step 3.
-- End the turn with the questions to the user. Do not resolve a sub-question that depends on an open one. Do not write Step 4. Do not give a final answer or a proposal.
+- Resolve the lookup sub-questions that do not depend on an open one, and report what you found.
+- Do not resolve any reason sub-question, even one that looks independent of the user. Do not write Step 3 or Step 4. Do not give a final answer, a proposal, or a first draft of one.
+- End the turn with the questions to the user.
 - When the user answers, continue the run from where it stopped.
 
 **Assume and continue.** Do not stop in these two cases:
 - You started the run yourself, in the middle of a task the user gave you. The user asked for the task, not for questions.
-- There is no way to ask: you are a subagent, or the run is not interactive.
+- There is no way to ask: you are a subagent, or the run is headless (for example `claude -p`, a scheduled job, or a pipeline), so nobody will read a question and reply.
 
 In these cases, write the assumption on its own line, start the line with "ASSUMED:", continue through Step 4, and repeat every such line next to the final answer. One exception when you started the run yourself: if a wrong assumption would be hard to undo, ask before you act on it.
 
