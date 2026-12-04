@@ -52,7 +52,7 @@ Contracted Problem: ...
 Final Answer: ...
 ```
 
-Each sub-question has a source. Claude asks you the ones only you can answer, looks up the ones a file, a tool, or the web can settle, and reasons out the rest. When a sub-question is yours, the run ends with the questions and no final answer. Steps 3 and 4 follow after you reply.
+Each sub-question has a source. Claude asks you the ones only you can answer, looks up the ones a file, a tool, or the web can settle, and reasons out the rest. When you asked for the run and a sub-question is yours, the run ends with the questions and no final answer. Steps 3 and 4 follow after you reply. When Claude starts the run unprompted in the middle of a task, it does not stop: it marks each assumption with "ASSUMED:" and continues.
 
 Expect a trade: more tokens and more time per answer, for fewer missed sub-parts and dependencies on complex problems. On easy ones, that trade isn't worth it, which is why the skill skips single-fact lookups, one-step edits, and casual chat.
 

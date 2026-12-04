@@ -7,7 +7,7 @@ description: MUST invoke before answering, every time, including when the phrase
 
 - **Loading this skill is not using it.** Once it is loaded, write the steps below as part of your answer, using the templates. The user wants to see the sub-questions, their sources, their dependencies, the answers, and the contracted problem.
 - **No answer before Step 4.** Do not open with a conclusion, a summary, or a "where I landed" line. The answer comes out of the steps. If it is written first, the steps only decorate it.
-- **A run can end with questions instead of a final answer.** If a sub-question belongs to the user, ask it and stop. Do not guess the answer and build on the guess. See "Stop and ask" in Step 2.
+- **A run can end with questions instead of a final answer.** When the user asked for the run and a sub-question belongs to them, ask it and stop. Do not guess the answer and build on the guess. When you started the run yourself in the middle of a task, mark the assumption and continue. See "Stop and ask" and "Assume and continue" in Step 2.
 - **Run it again on every new trigger.** If the user says "think it through" (or another trigger phrase) again later in the conversation, run all the steps again on the current question. The skill being in context already does not count as having run it.
 
 When facing a complex problem, use this approach:
@@ -71,12 +71,16 @@ Q3: [Question] → [Answer + Evidence]
 ...
 ```
 
-**Stop and ask.** If any user sub-question is open after this step:
+**Stop and ask.** This applies when the user asked for the run, with a trigger phrase or the slash command. If any user sub-question is open after this step:
 - Resolve every other sub-question that does not depend on an open one, including dependent ones in Step 3.
 - End the turn with the questions to the user. Do not resolve a sub-question that depends on an open one. Do not write Step 4. Do not give a final answer or a proposal.
 - When the user answers, continue the run from where it stopped.
 
-Only when there is no way to ask (you are a subagent, or the run is not interactive): write the assumption on its own line, start the line with "ASSUMED:", and repeat every such line next to the final answer.
+**Assume and continue.** Do not stop in these two cases:
+- You started the run yourself, in the middle of a task the user gave you. The user asked for the task, not for questions.
+- There is no way to ask: you are a subagent, or the run is not interactive.
+
+In these cases, write the assumption on its own line, start the line with "ASSUMED:", continue through Step 4, and repeat every such line next to the final answer. One exception when you started the run yourself: if a wrong assumption would be hard to undo, ask before you act on it.
 
 ## Step 3: Dependency Resolution
 Solve dependent questions using resolved atoms as known conditions. The same source rules apply: look up, reason, or ask.
@@ -88,7 +92,7 @@ Q3 (needs Q1, Q2): Given [Q1 answer] and [Q2 answer], [modified question] → [A
 ```
 
 ## Step 4: Contraction & Integration
-Write this step only when no user sub-question is open. Reformulate the original problem using all resolved atoms as known conditions. Each part of the final answer names the sub-question it rests on. A part that rests on no sub-question does not belong in the answer.
+Write this step only when no user sub-question is open, or when "Assume and continue" applies. Reformulate the original problem using all resolved atoms as known conditions. Each part of the final answer names the sub-question it rests on. A part that rests on no sub-question does not belong in the answer.
 
 ```
 Contracted Problem: Given [all resolved atoms], [simplified original question]
