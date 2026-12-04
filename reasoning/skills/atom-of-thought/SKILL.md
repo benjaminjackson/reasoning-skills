@@ -5,33 +5,49 @@ description: MUST invoke before answering, every time, including when the phrase
 
 ## How to run this skill
 
-- **Loading this skill is not using it.** Once it is loaded, write Steps 1–4 below as part of your answer, using the templates, before the final answer. The user wants to see the sub-questions, their dependencies, the answers, and the contracted problem.
-- **Run it again on every new trigger.** If the user says "think it through" (or another trigger phrase) again later in the conversation, run all four steps again on the current question. The skill being in context already does not count as having run it.
+- **Loading this skill is not using it.** Once it is loaded, write the steps below as part of your answer, using the templates. The user wants to see the sub-questions, their sources, their dependencies, the answers, and the contracted problem.
+- **No answer before Step 4.** Do not open with a conclusion, a summary, or a "where I landed" line. The answer comes out of the steps. If it is written first, the steps only decorate it.
+- **A run can end with questions instead of a final answer.** If a sub-question belongs to the user, ask it and stop. Do not guess the answer and build on the guess. See "Stop and ask" in Step 2.
+- **Run it again on every new trigger.** If the user says "think it through" (or another trigger phrase) again later in the conversation, run all the steps again on the current question. The skill being in context already does not count as having run it.
 
 When facing a complex problem, use this approach:
 
 ## Step 1: Atomic Decomposition
-Discover sub-questions in four passes — don't target a count:
+Build the sub-questions from the ground up, in seven passes — don't target a count. Start from what is given and what is unknown. Do not start from an answer you have in mind and work backward to the questions that lead to it.
 
-**Pass 1 — Generate freely:** List every conceptually separable question embedded in the problem. Don't filter yet.
+**Pass 1 — Lay out the ground:** List the givens: what the user said, in their words, what they asked for, and what the result has to do for them. Then list the unknowns: everything you would need to know to produce that result and that the givens do not settle. Include what already exists that the result must fit or could reuse: files and skills in the project, data in the user's tools, facts about the outside world. These become lookup sub-questions in Pass 5.
 
-**Pass 2 — Atomize:** For each question, ask "does this embed multiple independent questions?" If yes, split it. Keep splitting until each one is indivisible.
+**Pass 2 — Turn unknowns into questions:** Write one question for each unknown. Don't filter yet.
 
-**Pass 3 — Mark dependencies:** A dependency is only information that must come from a *previous sub-question's answer* — not from the problem statement itself. Don't mark known things as dependencies.
+**Pass 3 — Atomize:** For each question, ask "does this embed multiple independent questions?" If yes, split it. Keep splitting until each one is indivisible.
 
-**Pass 4 — Completeness & prune:**
+**Pass 4 — Mark dependencies:** A dependency is only information that must come from a *previous sub-question's answer* — not from the problem statement itself. Don't mark known things as dependencies.
+
+**Pass 5 — Mark the source:** For each sub-question, say where its answer must come from:
+- **user** — only the user knows it: their goal, their preference, what they meant by a word, their past experience, the decision this work feeds.
+- **lookup** — a file, a tool, or the web can settle it: what already exists in the project, what a system stores, a public fact.
+- **reason** — it follows from the givens and the answers to earlier sub-questions.
+
+When you are unsure between user and reason, pick user. A guess about the user is not an answer.
+
+**Pass 6 — Open-question test:** For each sub-question, name two different answers it could have. If you can name only one, the question was written to fit a conclusion. Rewrite it so that it is open, or remove it.
+
+**Pass 7 — Completeness & prune:**
 - Completeness: "If I resolved every question on this list, would the original problem be fully solved?" If not, add what's missing.
-- Prune: Remove any sub-question whose answer is already explicit in the problem statement.
+- Prune: Remove any sub-question whose answer is already explicit in the givens.
 
 **Decomposition Template:**
 ```
 Main Problem: [Original question/task]
 
+Givens: [what the user said and asked for, and what the result has to do]
+Unknowns: [what the givens do not settle]
+
 Atomic Sub-questions:
-Q1: [Question] — DEPENDENCIES: none
-Q2: [Question] — DEPENDENCIES: none
+Q1: [Question] — COULD BE: [one answer] / [a different answer] — SOURCE: user — DEPENDENCIES: none
+Q2: [Question] — COULD BE: [...] / [...] — SOURCE: lookup — DEPENDENCIES: none
 ...
-Qn: [Question] — DEPENDENCIES: [Q1, Q3]
+Qn: [Question] — COULD BE: [...] / [...] — SOURCE: reason — DEPENDENCIES: [Q1, Q3]
 
 Completeness check: Resolving all Qs above fully answers the original problem? [Yes / No — if No, add missing atoms]
 
@@ -39,17 +55,31 @@ Dependency Graph: [Visualize relationships]
 ```
 
 ## Step 2: Parallel Resolution
-Solve all independent atomic questions first, in parallel:
+Resolve all independent sub-questions first, in parallel. How you resolve one depends on its source.
+
+**lookup — look before you answer.** Read the files, call the tools, search the web. Web search is expected when a sub-question is about the outside world. Do the lookups before you write the answers. The evidence is what you found, with the path or the link. If the lookup finds nothing, the answer is "could not find out". Do not replace a failed lookup with a guess.
+
+**reason — answer and show the evidence.** The evidence is the given or the earlier answer that the conclusion rests on.
+
+**user — stop and ask.** Do not answer it. Write the question to the user in its place.
 
 ```
 Independent Resolutions:
-Q1: [Question] → [Answer + Evidence]
-Q2: [Question] → [Answer + Evidence]
+Q1: [Question] → ASK USER: [the question, worded for the user]
+Q2: [Question] → [Answer + what was found, with path or link]
+Q3: [Question] → [Answer + Evidence]
 ...
 ```
 
+**Stop and ask.** If any user sub-question is open after this step:
+- Resolve every other sub-question that does not depend on an open one, including dependent ones in Step 3.
+- End the turn with the questions to the user. Do not resolve a sub-question that depends on an open one. Do not write Step 4. Do not give a final answer or a proposal.
+- When the user answers, continue the run from where it stopped.
+
+Only when there is no way to ask (you are a subagent, or the run is not interactive): write the assumption on its own line, start the line with "ASSUMED:", and repeat every such line next to the final answer.
+
 ## Step 3: Dependency Resolution
-Solve dependent questions using resolved atoms as known conditions:
+Solve dependent questions using resolved atoms as known conditions. The same source rules apply: look up, reason, or ask.
 
 ```
 Dependent Resolutions:
@@ -58,11 +88,11 @@ Q3 (needs Q1, Q2): Given [Q1 answer] and [Q2 answer], [modified question] → [A
 ```
 
 ## Step 4: Contraction & Integration
-Reformulate the original problem using all resolved atoms as known conditions:
+Write this step only when no user sub-question is open. Reformulate the original problem using all resolved atoms as known conditions. Each part of the final answer names the sub-question it rests on. A part that rests on no sub-question does not belong in the answer.
 
 ```
 Contracted Problem: Given [all resolved atoms], [simplified original question]
-Final Answer: [Integrated solution]
+Final Answer: [Integrated solution, each part marked with its Q number]
 ```
 
 ## Meta-Guidelines:
