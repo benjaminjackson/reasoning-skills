@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Structured reasoning skills for Claude Code",
-    "version": "1.4.2"
+    "version": "1.4.3"
   },
   "plugins": [
     {

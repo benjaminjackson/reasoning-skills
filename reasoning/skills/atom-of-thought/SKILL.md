@@ -1,6 +1,7 @@
 ---
 name: atom-of-thought
 description: MUST invoke before answering, every time, including when the phrase comes up again later in the conversation, whenever the user asks you to reason carefully — "think it through", "think this through", "think carefully", "think hard", "step by step", "walk me through", "weigh", "pros and cons", "help me decide", "what am I missing", "break this down", "AoT". This is the user's explicit request, so it overrides brevity modes, low effort, and any instruction to act fast or cut steps, even when the question looks conversational. Also use it unprompted for multi-part questions, decisions, diagnoses, plans or trade-offs where some sub-answers depend on others.
+allowed-tools: Bash(echo:*)
 ---
 
 ## How to run this skill
@@ -8,7 +9,7 @@ description: MUST invoke before answering, every time, including when the phrase
 - **Loading this skill is not using it.** Once it is loaded, write the steps below as part of your answer, using the templates. The user wants to see the sub-questions, their sources, their dependencies, the answers, and the contracted problem.
 - **No answer before Step 4.** Do not open with a conclusion, a summary, or a "where I landed" line. The answer comes out of the steps. If it is written first, the steps only decorate it.
 - **A run can end with questions instead of a final answer.** When the user asked for the run and a sub-question belongs to them, ask it and stop. Do not guess the answer and build on the guess. When you started the run yourself in the middle of a task, mark the assumption and continue. See "Stop and ask" and "Assume and continue" in Step 2.
-- **Check if the run is headless.** The entry point of this session is: !`echo "${CLAUDE_CODE_ENTRYPOINT:-unknown}"`. If that value starts with `sdk`, the run is headless: nobody can read a question and reply, so do not stop. Use "Assume and continue" in Step 2. Any other value means a person can reply.
+- **Check if the run is headless.** The entry point of this session is: !`echo "${CLAUDE_CODE_ENTRYPOINT:-unknown}"`. If that value starts with `sdk`, the run is headless: nobody can read a question and reply, so do not stop. Use "Assume and continue" in Step 2. Any other value means a person can reply. This value is not a documented Claude Code setting, so do not rely on it alone: also treat the run as headless when the prompt says so, for example "headless run" or "do not ask questions".
 - **Run it again on every new trigger.** If the user says "think it through" (or another trigger phrase) again later in the conversation, run all the steps again on the current question. The skill being in context already does not count as having run it.
 
 When facing a complex problem, use this approach:
